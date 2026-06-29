@@ -1,0 +1,286 @@
+[
+  {
+    "id": "d1",
+    "type": "domain",
+    "value": "example.com",
+    "status": "active",
+    "source": "scan",
+    "tags": ["root", "prod"],
+    "metadata": {"registrar": "GoDaddy", "tld": "com"}
+  },
+  {
+    "id": "d2",
+    "type": "domain",
+    "value": "example-staging.com",
+    "status": "active",
+    "source": "scan",
+    "tags": ["root", "staging"],
+    "metadata": {"registrar": "Namecheap", "tld": "com"}
+  },
+  {
+    "id": "s1",
+    "type": "subdomain",
+    "value": "api.example.com",
+    "status": "active",
+    "source": "scan",
+    "tags": ["prod", "api"],
+    "metadata": {"http_status": 200},
+    "parent": "d1"
+  },
+  {
+    "id": "s2",
+    "type": "subdomain",
+    "value": "www.example.com",
+    "status": "active",
+    "source": "scan",
+    "tags": ["prod", "web"],
+    "metadata": {"http_status": 200},
+    "parent": "d1"
+  },
+  {
+    "id": "s3",
+    "type": "subdomain",
+    "value": "admin.example.com",
+    "status": "active",
+    "source": "scan",
+    "tags": ["prod", "admin", "sensitive"],
+    "metadata": {"http_status": 403},
+    "parent": "d1"
+  },
+  {
+    "id": "s4",
+    "type": "subdomain",
+    "value": "staging.example-staging.com",
+    "status": "active",
+    "source": "scan",
+    "tags": ["staging"],
+    "metadata": {"http_status": 200},
+    "parent": "d2"
+  },
+  {
+    "id": "s5",
+    "type": "subdomain",
+    "value": "dev.example.com",
+    "status": "stale",
+    "source": "scan",
+    "tags": ["dev"],
+    "metadata": {"http_status": 404},
+    "parent": "d1"
+  },
+  {
+    "id": "s6",
+    "type": "subdomain",
+    "value": "mail.example.com",
+    "status": "active",
+    "source": "scan",
+    "tags": ["prod", "email"],
+    "metadata": {"mx_record": true},
+    "parent": "d1"
+  },
+  {
+    "id": "ip1",
+    "type": "ip_address",
+    "value": "203.0.113.10",
+    "status": "active",
+    "source": "scan",
+    "tags": ["prod"],
+    "metadata": {"asn": "AS12345", "country": "US", "isp": "CloudHost Inc"},
+    "resolves_to": "s1"
+  },
+  {
+    "id": "ip2",
+    "type": "ip_address",
+    "value": "203.0.113.11",
+    "status": "active",
+    "source": "scan",
+    "tags": ["prod"],
+    "metadata": {"asn": "AS12345", "country": "US", "isp": "CloudHost Inc"},
+    "resolves_to": "s2"
+  },
+  {
+    "id": "ip3",
+    "type": "ip_address",
+    "value": "198.51.100.42",
+    "status": "stale",
+    "source": "scan",
+    "tags": ["staging"],
+    "metadata": {"asn": "AS67890", "country": "DE", "isp": "EuroHost GmbH"}
+  },
+  {
+    "id": "svc1",
+    "type": "service",
+    "value": "443/tcp",
+    "status": "active",
+    "source": "scan",
+    "tags": ["prod", "https"],
+    "metadata": {"banner": "nginx/1.24.0", "protocol": "HTTPS"},
+    "parent": "ip1"
+  },
+  {
+    "id": "svc2",
+    "type": "service",
+    "value": "80/tcp",
+    "status": "active",
+    "source": "scan",
+    "tags": ["prod", "http"],
+    "metadata": {"banner": "nginx/1.24.0", "protocol": "HTTP"},
+    "parent": "ip1"
+  },
+  {
+    "id": "svc3",
+    "type": "service",
+    "value": "22/tcp",
+    "status": "active",
+    "source": "scan",
+    "tags": ["prod", "ssh", "sensitive"],
+    "metadata": {"banner": "OpenSSH_8.9p1", "protocol": "SSH"},
+    "parent": "ip2"
+  },
+  {
+    "id": "svc4",
+    "type": "service",
+    "value": "3306/tcp",
+    "status": "active",
+    "source": "scan",
+    "tags": ["prod", "database", "critical"],
+    "metadata": {"banner": "MySQL 8.0.35", "protocol": "MySQL"},
+    "parent": "ip2"
+  },
+  {
+    "id": "svc5",
+    "type": "service",
+    "value": "5432/tcp",
+    "status": "stale",
+    "source": "scan",
+    "tags": ["staging", "database"],
+    "metadata": {"banner": "PostgreSQL 14.9", "protocol": "PostgreSQL"},
+    "parent": "ip3"
+  },
+  {
+    "id": "cert1",
+    "type": "certificate",
+    "value": "CN=api.example.com",
+    "status": "active",
+    "source": "scan",
+    "tags": ["prod"],
+    "metadata": {
+      "issuer": "Let's Encrypt",
+      "expires": "2025-01-02",
+      "serial": "ABC123",
+      "san": ["api.example.com"]
+    },
+    "covers": "s1"
+  },
+  {
+    "id": "cert2",
+    "type": "certificate",
+    "value": "CN=www.example.com",
+    "status": "active",
+    "source": "scan",
+    "tags": ["prod"],
+    "metadata": {
+      "issuer": "DigiCert",
+      "expires": "2026-08-15",
+      "serial": "DEF456",
+      "san": ["www.example.com", "example.com"]
+    },
+    "covers": "s2"
+  },
+  {
+    "id": "cert3",
+    "type": "certificate",
+    "value": "CN=admin.example.com",
+    "status": "active",
+    "source": "scan",
+    "tags": ["prod", "admin"],
+    "metadata": {
+      "issuer": "Let's Encrypt",
+      "expires": "2024-06-01",
+      "serial": "GHI789",
+      "san": ["admin.example.com"]
+    },
+    "covers": "s3"
+  },
+  {
+    "id": "cert4",
+    "type": "certificate",
+    "value": "CN=mail.example.com",
+    "status": "active",
+    "source": "scan",
+    "tags": ["prod", "email"],
+    "metadata": {
+      "issuer": "Sectigo",
+      "expires": "2026-07-01",
+      "serial": "JKL012",
+      "san": ["mail.example.com"]
+    },
+    "covers": "s6"
+  },
+  {
+    "id": "tech1",
+    "type": "technology",
+    "value": "nginx",
+    "status": "active",
+    "source": "scan",
+    "tags": ["prod", "web-server"],
+    "metadata": {"version": "1.24.0", "cpe": "cpe:/a:nginx:nginx:1.24.0"},
+    "parent": "s1"
+  },
+  {
+    "id": "tech2",
+    "type": "technology",
+    "value": "React",
+    "status": "active",
+    "source": "scan",
+    "tags": ["prod", "frontend"],
+    "metadata": {"version": "18.2.0"},
+    "parent": "s2"
+  },
+  {
+    "id": "tech3",
+    "type": "technology",
+    "value": "OpenSSL",
+    "status": "active",
+    "source": "scan",
+    "tags": ["prod"],
+    "metadata": {"version": "1.0.1e", "eol": true, "cpe": "cpe:/a:openssl:openssl:1.0.1e"},
+    "parent": "svc1"
+  },
+  {
+    "id": "tech4",
+    "type": "technology",
+    "value": "WordPress",
+    "status": "stale",
+    "source": "scan",
+    "tags": ["dev", "cms"],
+    "metadata": {"version": "5.8.0", "eol": true},
+    "parent": "s5"
+  },
+  {
+    "id": "tech5",
+    "type": "technology",
+    "value": "Python",
+    "status": "active",
+    "source": "manual",
+    "tags": ["prod", "backend"],
+    "metadata": {"version": "3.11.0"},
+    "parent": "s1"
+  },
+  {
+    "type": "subdomain",
+    "value": "",
+    "status": "active",
+    "source": "scan",
+    "tags": [],
+    "metadata": {}
+  },
+  {
+    "id": "bad2",
+    "type": "invalid_type_here",
+    "value": "broken.example.com",
+    "status": "active",
+    "source": "scan",
+    "tags": [],
+    "metadata": {}
+  }
+]
